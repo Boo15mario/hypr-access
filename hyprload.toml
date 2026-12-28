@@ -1,0 +1,11 @@
+[hypr-access-announcer]
+description = "Speaks window focus changes and workspace switches through speech-dispatcher"
+version = "0.1.0"
+author = "Boo15mario"
+
+[hypr-access-announcer.build]
+output = "build/hypr-access-announcer.so"
+steps = [
+    "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release",
+    "cmake --build build --parallel",
+]
