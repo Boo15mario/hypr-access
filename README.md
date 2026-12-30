@@ -73,6 +73,17 @@ cmake --build build --parallel
 # produces build/hypr-access-announcer.so
 ```
 
+The build also builds the verification tools in `tests/` — a loader
+harness that replicates the checks Hyprland's plugin loader performs
+before `pluginInit`, and a probe that recomposes the loader's client
+hash from the build headers — and runs them under CTest:
+
+```sh
+ctest --test-dir build --output-on-failure
+```
+
+(Pass `-DBUILD_TESTING=OFF` to configure without them.)
+
 With Nix, the flake builds the plugin against the exact Hyprland
 0.57.2 of Access OS's Nix stack (nixpkgs
 `08188e72276848880a783b2a36619fe3766f3173`, whose `hyprland` is the
@@ -84,24 +95,61 @@ nix build .#hypr-access-announcer
 
 ## Installing
 
-With hyprpm (this repo carries a `hyprload.toml`):
+### Access OS (packaged — the primary route)
+
+Access OS ships the announcer prebuilt through Boo15mario's own
+repos, built against the exact Hyprland 0.57.2 its images run. That
+matters more than convenience: a `.so` built against any other
+headers is rejected by the loader's hash check, and the WM images
+carry no toolchain for building one in place.
+
+- **Tumbleweed** — OBS project `home:Boo15mario:AccessOS`
+  (packaging sources: Boo15mario/access-os-obs):
+
+  ```sh
+  sudo zypper install hypr-access-announcer
+  ```
+
+- **Fedora** — COPR `boo15mario/access-os`
+  (packaging sources: Boo15mario/access-copr):
+
+  ```sh
+  sudo dnf install hypr-access-announcer
+  ```
+
+- **Nix** — the `hypr-access-announcer` package in
+  Boo15mario/Access-nix, built with `mkHyprlandPlugin` against the
+  pinned nixpkgs Hyprland; the flake in this repo builds the same
+  package standalone (`nix build .#hypr-access-announcer`).
+
+The distro packages install the plugin as
+`/usr/lib64/hypr-access/hypr-access-announcer.so`; load it with:
+
+```sh
+hyprctl plugin load /usr/lib64/hypr-access/hypr-access-announcer.so
+```
+
+### hyprpm (upstream-style, where a toolchain exists)
+
+On a Hyprland install that has git, a compiler, CMake and the
+Hyprland headers available, hyprpm can build and load the plugin the
+usual way (this repo carries a `hyprload.toml`):
 
 ```sh
 hyprpm add https://github.com/Boo15mario/hypr-access
 hyprpm enable hypr-access-announcer
 ```
 
-Or by hand:
+This route cannot work on a stock Access OS WM image: the image
+ships hyprpm but none of its prerequisites — no git, compiler, CMake
+or headers, and no room in the overlay to add them — which is
+exactly why the packaged route above is the primary one there.
+
+### By hand
 
 ```sh
 hyprctl plugin load /path/to/hypr-access-announcer.so
 ```
-
-Within Access OS, plugins are distributed as git repos and installed
-from Boo15mario's own repos of record; this repo is the home of the
-Hyprland-native accessibility plugins, and Access OS's WM edition
-will consume it from there (packaging into COPR/OBS/Nix follows the
-same pattern as the rest of the Access OS stack).
 
 ## Roadmap
 

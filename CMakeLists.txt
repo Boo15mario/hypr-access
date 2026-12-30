@@ -46,3 +46,11 @@ endif()
 
 install(TARGETS hypr-access-announcer
         LIBRARY DESTINATION lib/hypr-access)
+
+# Verification tools (tests/): the loader harness and the header-hash
+# probe build with the plugin and run under ctest. They are never
+# installed; the plugin .so remains the only payload.
+include(CTest)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
