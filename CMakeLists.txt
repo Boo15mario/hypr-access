@@ -44,8 +44,12 @@ else()
     message(STATUS "hypr-access: libspeechd not found, spd-say backend only")
 endif()
 
+# Install under the build's libdir (lib64 on Fedora/openSUSE, lib on
+# Nix and most other builds) so distro packaging lands the plugin in
+# the same tree as the compositor it plugs into.
+include(GNUInstallDirs)
 install(TARGETS hypr-access-announcer
-        LIBRARY DESTINATION lib/hypr-access)
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/hypr-access)
 
 # Verification tools (tests/): the loader harness and the header-hash
 # probe build with the plugin and run under ctest. They are never
